@@ -31,7 +31,125 @@ at session start.
 
 ---
 
-## Current handoff — updated 2026-09-26 (**PR A MERGED #65 `2fa9437`**, founder-named after all 8 checks green on the head; branches = main only; NEXT: PR B `feat/r3a-preview-packaging`)
+## Current handoff — updated 2026-10-22 (**PR B OPEN #68 `1d8c7aa`, CI green, NOT merged** — waits on the founder's section-4 dogfood and the explainer quiz; #66 MERGED `2fbb477`, #67 MERGED `f63e222`)
+
+**State.** `main` is at `2fbb477`. Branches: `main` and
+`feat/r3a-preview-packaging` (PR #68, head `1d8c7aa`, all 14 checks
+green, mergeable). Work happened on 2026-09-30; nothing moved between
+then and this rewrite.
+
+**What landed on main (2026-09-30).** #66 records two founder rulings in
+§18 ("Approval seam — two accepted limits"): a same-user-shell agent can
+approve its own paused call (accepted for the alpha; a human-presence
+check is the named successor), and the double `--state-dir` resolve is
+out of threat model. #67 raised the `fast-uri` override to `>=3.1.7 <4`
+(two new HIGH advisories on 3.1.6 broke the CI audit gate on every PR).
+
+**What PR #68 is.** Plan Tasks 1–6 plus a §18 entry: `conduit demo`, one
+CLI tarball (sdk + mcp inlined; bins `conduit` and `conduit-mcp`;
+`0.2.0-alpha.0`; Node `>=22.12.0 <23 || >=24 <25`), `scripts/pack-preview`
+and four check scripts, CI jobs `pack` / `preview` (Linux + macOS × Node
+22.12.0 + 24) / `preview-unsupported-node`, `docs/alpha/INSTALL.md`, an
+issue form, and the `alpha-feedback` repo label (created). The PR body
+carries Deviations, Gate proofs, and the review record — read it first.
+
+**Founder decision recorded on 2026-09-30 — D-R7 and D-R8 revised.** The
+first CI runs disproved three plan assumptions, each caught by a gate:
+`--before` does not select pnpm's versions (fixed: parent-scoped npm
+overrides); `npm pack` drops `npm-shrinkwrap.json` under a `files`
+allowlist (fixed: staged manifest lists it); `npm install -g` ignores a
+shipped shrinkwrap (run 36692433505). The adopter install is now:
+extract the tarball, rename the lockfile to `package-lock.json`,
+`npm ci --omit=dev --ignore-scripts`, link the two bins into
+`~/.local/bin`. CI runs the same steps; run 36695420072 proved the
+installed tree equals the lockfile and `conduit demo` PASSes on all four
+legs. Recorded in §18 on the branch.
+
+**Review record for #68 (detail in the PR body).** Per-task reviews
+(Tasks 1–6) clean; whole-branch review (2 fixes); `/pr-review-toolkit:review-pr
+all parallel` (1 Critical + 15 Important, all fixed); `code-review:code-review`
+(4 issues scored 50, all fixed); `/security-review` (none); `/aikido:scan`
+(7 hits, none actionable); CodeRabbit (1 trivial, fixed); `codex exec`
+`gpt-5.6-sol` `high` — run 1 timed out (not counted), run 2 two passes
+pinned to `19a8b5e`: 0 findings each. Task 5 Step 11 done: break run
+36698251743 red at the demo step, revert run 36701700449 green.
+Explainer + quiz published 2026-09-30 ("Conduit Preview Packaging").
+
+### NEXT
+
+1. **Founder: section-4 dogfood** (plan Task 6 Step 5b; a merge gate). A
+   checklist page was published 2026-09-30 ("Section 4 Dogfood"); the
+   same steps were posted in chat (A1–G2). It installs the `preview-tarball`
+   artifact of CI run 36701700449 (artifact kept until 2026-12-29) in a
+   disposable macOS user with a fine-grained PAT for one scratch repo.
+   PASS = both create-issue calls paused, deny left 0 issues, approve
+   made exactly 1. If GitHub rejects the scoped token: no broader token —
+   the guided path is BLOCKED and the agent brings options. On PASS,
+   remove the "Not yet verified end to end" notice in `INSTALL.md`
+   section 4 (one docs commit on the branch).
+2. **Founder: pass the explainer quiz fully** (CLAUDE.md commit routing).
+3. **Agent, before merge: void-check every review verdict** (new global
+   SCAR: verdicts record head SHA + `git patch-id`; re-review whatever
+   changed). Known gap: commits after `19a8b5e` (`fcaf9a6` npm ci
+   install, `52b11b3`, `0259be7`, `bc78207` ci.yml, `24b4ad5`,
+   `22a3ce0`, `dfbc343`, `1d8c7aa`) are not Codex-reviewed, and the
+   code-review / security / aikido verdicts predate some of them. Run a
+   scoped re-review of `git range-diff 19a8b5e...<head>` (Codex `high`:
+   supply-chain trigger) and record patch-ids in the PR body.
+4. **Then merge #68 on the founder's word** (squash), then Dependabot
+   triage (now 19 alerts: 18 moderate, 1 low), then Task 7 (release) on
+   the founder's word.
+
+**Session quirks (2026-09-30), on top of the earlier ones:** the agent
+cannot write `.github/workflows/**` (permission deny) — prepare a patch
+in the plan workspace; the founder runs `git apply` once (a second run
+fails harmlessly) · agent `git revert` is denied by a permission rule
+even after a chat yes — hand the command to the founder · `git switch`
+between branches whose `pnpm-lock.yaml` differs must run outside the
+sandbox, or the lockfile is left behind (incident; founder restored it)
+· the install-guard hook blocks any shell command whose text contains
+`npm install -g` or `install -g`, even inside a grep pattern · `pgrep`
+cannot see processes inside the sandbox — check Codex liveness by PID,
+unsandboxed (global rule updated) · local `npm pack --dry-run` is
+blocked (sfw CA key) — CI is the proof for pack contents.
+
+**Plan workspace (local, gitignored):** `.superpowers/sdd/2026-09-25-r3a-preview-packaging/`
+holds the SDD ledger (`progress.md`, every ruling and deferred minor),
+briefs, reviews, and the prepared patches. Keep it until #68 merges;
+then delete it per the skill.
+
+**DEFERRED (live list, updated 2026-10-22):** the two founder decisions
+from the 2026-09-26 list are RESOLVED (#66) — drop them. Still live,
+from the list below: the `--clear-credential` reveal, the corrupt-row
+"To approve" line, `approvals list` raw table cells, `CONDUIT_ADD_SECRET`
+invisible-character and blank-value handling, the pause message omitting
+`--state-dir`, the `client.test.ts` flake family, signed build provenance
+before public R3, `add-mcp` native secret input. New from #68: the demo
+reads `CONDUIT_APPROVAL_TTL` through the SDK (accepted; an SDK option
+would pin it) · `conduit-mcp` has no Node guard · `scripts/token-demo.mjs`
+passes `CONDUIT_DB`, which the daemon refuses (pre-existing) · whether
+`claude mcp add` on an existing name replaces or fails is unverified (the
+notes run `remove` first) · `demo.ts` labels any `drive()` throw "Setup
+failed … none ran" even after Act 1 · the human-presence check that
+closes the same-user-shell self-approval limit, due before public R3.
+
+**SHELVED (unchanged):** the project-jail plan.
+
+### KICKOFF PROMPT for the next session
+
+> Continue Conduit in ~/projects/conduit-HQ. Read HANDOFF.md first and
+> follow its protocol (incl. `gh pr list --state all --limit 5` — #68 is
+> OPEN at `1d8c7aa`, CI green). **Do NOT re-plan R3a or reopen D-R7/D-R8.**
+> Ask the founder for the section-4 dogfood result and the quiz result.
+> On a dogfood PASS, remove the section-4 notice; run the patch-id
+> void-check and the scoped Codex re-review (HANDOFF NEXT 3); then ask to
+> merge #68. Carry the DEFERRED list.
+
+---
+
+**Superseded (2026-10-22) — kept for the record:**
+
+### Previous handoff — 2026-09-26 (**PR A MERGED #65 `2fa9437`**, founder-named after all 8 checks green on the head; branches = main only; NEXT was: PR B `feat/r3a-preview-packaging` — BUILT as #68, see the section above)
 
 **State.** `main` is at `2fa9437`. PR A (plan R3a Task 3B + the README
 token-prompt fix, decision D-R5) merged as #65; the merged tree was
