@@ -31,9 +31,35 @@ at session start.
 
 ---
 
-## Current handoff — updated 2026-10-22 (**PR B OPEN #68 `1d8c7aa`, CI green, NOT merged** — waits on the founder's section-4 dogfood and the explainer quiz; #66 MERGED `2fbb477`, #67 MERGED `f63e222`)
+## Current handoff — updated 2026-12-11 (**security fixes MERGED: #69 `ad024ef`, #70 `f4b8f6e`**; PR B OPEN #68 `1d8c7aa`, NOT merged — now needs a rebase, see below; #66 MERGED `2fbb477`, #67 MERGED `f63e222`)
 
-**State.** `main` is at `2fbb477`. Branches: `main` and
+**Security fixes landed 2026-12-11 (read first).** `main` is at `f4b8f6e`.
+- **#69** upgrades `@modelcontextprotocol/sdk` 1.29.0 → 1.32.2 and its
+  patched sub-packages, including `cross-spawn` 7.1.2 (the stdio client
+  spawns through it). It also moves vitest 3 → 4.1.12 (drops `tinypool`)
+  and vite to `~7.3.8`. The CI audit gate had failed on every PR since
+  2026-10-21; it is green again. Open Dependabot alerts went from 61 to 2.
+- **#70** closes two push-gate gaps: `changed_paths` uses `--no-renames`,
+  and the floor adds `.gitleaks.toml` and `tsconfig.base.json`.
+  `scripts/routing-gate.test.sh` pins both and runs in `pnpm test`.
+- **Follow-ups:**
+  1. **Remove** the `tinyrainbow@3.2.1` and `tinyexec@1.5.1` overrides in
+     `pnpm-workspace.yaml` after 2026-12-13. Their registry metadata has
+     no publish time, so `minimumReleaseAge` skipped them.
+  2. **zod 4 migration**, due by 2027-01-31 (the review date on the
+     `auditConfig.ignoreGhsas` entry for GHSA-mrhx-c7xc-m3w5). zod 4
+     passthrough objects take their prototype from a JSON `__proto__`
+     key. Read upstream fields as own properties before switching;
+     `normalize/mcp.test.ts` "untrusted __proto__ keys" fails until then.
+  3. **#68 must be rebased.** `packages/cli` there still declares
+     `zod ^3.24.1` and SDK `1.29.0`, and its shrinkwrap predates these
+     upgrades.
+  4. **Decide server-side push enforcement.** A review of #70 listed
+     bypasses of the client-side gate (it is a tripwire by design). A
+     real boundary needs a GitHub ruleset on the protected paths, or
+     `enforce_admins=true` with `push-docs` retired.
+
+**State before 2026-12-11.** `main` was at `2fbb477`. Branches: `main` and
 `feat/r3a-preview-packaging` (PR #68, head `1d8c7aa`, all 14 checks
 green, mergeable). Work happened on 2026-09-30; nothing moved between
 then and this rewrite.
