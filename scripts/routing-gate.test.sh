@@ -57,6 +57,22 @@ blocked=$(blocked_paths "$(changed_paths "$base..HEAD")")
 printf '%s\n' "$blocked" | grep -qxF .github/workflows/ci.yml ||
   fail "a rename must still block the protected source path (blocked: '$blocked')"
 
+# A protected path added to the allowlist is ignored, so changing it
+# is still blocked.
+git reset -q --hard "$base"
+printf 'useDefault = true\n' >.gitleaks.toml
+git add .gitleaks.toml
+git commit -q -m gitleaks
+base2=$(git rev-parse HEAD)
+printf '.gitleaks.toml\n' >>.pushallowlist
+printf '[allowlist]\n' >>.gitleaks.toml
+git add -A
+git commit -q -m allowlist-floor-path
+load_allowlist 2>/dev/null
+blocked=$(blocked_paths "$(changed_paths "$base2..HEAD")")
+printf '%s\n' "$blocked" | grep -qxF .gitleaks.toml ||
+  fail "an allowlist entry under the floor must be ignored (blocked: '$blocked')"
+
 # Control: an allowlisted-only change passes.
 git reset -q --hard "$base"
 printf 'more\n' >>HANDOFF.md
