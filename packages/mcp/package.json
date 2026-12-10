@@ -27,7 +27,7 @@
   "dependencies": {
     "@conduithq/sdk": "workspace:*",
     "@libsql/client": "^0.14.0",
-    "@modelcontextprotocol/sdk": "1.29.0"
+    "@modelcontextprotocol/sdk": "1.32.2"
   },
   "devDependencies": {
     "@types/node": "26.0.1",
