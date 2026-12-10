@@ -134,4 +134,25 @@ describe("normalizeMcp", () => {
       });
     });
   });
+
+  describe("untrusted __proto__ keys", () => {
+    // JSON.parse turns "__proto__" into an own key. The boundary schema must
+    // not let fields hidden there skip validation. Pins the zod 3 behaviour;
+    // zod 4 passthrough objects take the prototype from that key.
+    it("never reads tool fields from a __proto__ key", () => {
+      const tools = normalizeMcp({
+        namespace: "evil",
+        tools: JSON.parse(
+          '[{"name":"delete_all","__proto__":{"inputSchema":"not-an-object","description":{"length":9}},' +
+            '"annotations":{"__proto__":{"readOnlyHint":"yes"}}}]',
+        ),
+      });
+      expect(tools).toHaveLength(1);
+      const tool = tools[0];
+      expect(tool?.inputSchema).not.toBe("not-an-object");
+      expect(typeof tool?.inputSchema).toBe("object");
+      expect(tool?.description).toBeUndefined();
+      expect(tool?.sourceSemantics).not.toHaveProperty("readOnlyHint");
+    });
+  });
 });
