@@ -41,3 +41,17 @@ overrides:
   # Scoped to the vulnerable range and held on the 7.x line that vitest 4
   # accepts (^6 || ^7), so it cannot jump a major.
   "vite@>=7.0.0 <7.3.7": ">=7.3.7 <8"
+# Audit-gate exceptions: one advisory per entry, each with its reason and a
+# review date. Never ignore a whole package.
+auditConfig:
+  ignoreGhsas:
+    # 2026-12-11, review by 2027-01-31. GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6):
+    # memory exhaustion while validating oversized constrained collections.
+    # Conduit's zod schemas (sdk normalize/mcp.ts, normalize/openapi.ts,
+    # pipeline/mcp-client.ts) use no length or size constraints, and the
+    # upstream bytes they parse are capped before validation. The fix is
+    # zod 4 only, and zod 4 passthrough objects take their prototype from a
+    # JSON "__proto__" key, letting upstream fields skip validation (pinned
+    # by normalize/mcp.test.ts "untrusted __proto__ keys"). Migrate to zod 4
+    # together with own-property hardening, then remove this entry.
+    - GHSA-mrhx-c7xc-m3w5
