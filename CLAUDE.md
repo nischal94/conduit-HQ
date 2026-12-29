@@ -171,7 +171,7 @@ Its own supply chain and code must hold the same bar it sells.
   new deps; the SDK's direct dependency count stays deliberately small.
 - **`minimumReleaseAge` is set** in `pnpm-workspace.yaml` so freshly published
   versions (the compromised-maintainer window) age before we'll install them.
-- **Audit cadence**: run `pnpm audit` and an Aikido scan (`/aikido:scan`)
+- **Audit cadence**: run `pnpm audit`
   before each phase milestone and before anything ships — plus a freshness
   sweep of HANDOFF.md and LEARNINGS.md (mark superseded lessons; never
   silently rewrite them).
