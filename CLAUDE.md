@@ -63,7 +63,8 @@ puts the human decision AFTER the clean-room CI evidence exists.
   CI check or reviewer can evaluate — their only real review is the chat
   where they're written). The agent pushes via `scripts/push-docs` — the
   sanctioned narrow exception to the machine-level deny on agent pushes
-  to main. Extending the list is a direct-pushable one-line edit.
+  to main. Extending the list is a direct-pushable one-line edit, on the
+  maintainer's yes for that entry.
 - **The protected floor cannot be allowlisted.** `scripts/routing-lib.sh`
   hardcodes the paths that always take the PR route — `packages/`,
   `githooks/`, `scripts/`, `.github/`, dependency manifests + lockfile,
@@ -156,11 +157,26 @@ prompt/JSON" button — purpose-built, single-use, then discarded.
 Conduit is a security product (credential boundary, policy engine, sandbox).
 Its own supply chain and code must hold the same bar it sells.
 
+**Guardrails only tighten.** The agent never disables, bypasses or loosens
+a security guardrail, and never proposes it: the sandbox, permission rules
+and guard hooks on the maintainer's machine, the install scanner, git
+hooks, the routing gate, release-age and build-script limits, audit and
+secrets gates, CI checks and test assertions. If one blocks the work, stop
+and report it. Reviewed exception lists grow one entry at a time, only on
+the maintainer's explicit yes.
+
 ### Supply chain
 
 - **The agent NEVER installs packages.** All installs run in the user's own
   terminal, where they route through Socket Firewall. The agent hands over the
   exact command and stops.
+- **An install that changes the lockfile is verified first.** The agent
+  checks each new version against official sources, has Fable audit it, and
+  says what it could not verify. The lockfile is updated and reviewed before
+  anything is installed, with install scripts off
+  (`pnpm install --lockfile-only --ignore-scripts`, then
+  `pnpm install --frozen-lockfile --ignore-scripts`). Any unexpected change
+  stops the install.
 - **Install-time build scripts are default-deny.** `allowBuilds` in
   `pnpm-workspace.yaml` is a reviewed allowlist; adding a package to it
   requires explicit user approval. Currently: `esbuild` only.
