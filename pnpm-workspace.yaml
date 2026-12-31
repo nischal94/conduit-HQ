@@ -41,6 +41,13 @@ overrides:
   # Scoped to the vulnerable range and held on the 7.x line that vitest 4
   # accepts (^6 || ^7), so it cannot jump a major.
   "vite@>=7.0.0 <7.3.7": ">=7.3.7 <8"
+  # 2026-12-31: four HIGH denial-of-service advisories on ws
+  # (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w,
+  # GHSA-25qv-j4h4-x525); the lockfile had 8.23.1. Rides @libsql/client,
+  # which uses ws only for ws:// and wss:// URLs; Conduit opens file: and
+  # :memory: databases only. Scoped to the vulnerable range and pinned to the
+  # exact reviewed release (2026-12-18), so no newer version is picked.
+  "ws@>=8.0.0 <8.23.4": "8.23.4"
 # Audit-gate exceptions: one advisory per entry, each with its reason and a
 # review date. Never ignore a whole package.
 auditConfig:
