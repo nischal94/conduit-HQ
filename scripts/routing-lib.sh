@@ -16,7 +16,7 @@ is_protected() {
     packages/* | githooks/* | scripts/* | .github/*) return 0 ;;
     package.json | pnpm-lock.yaml | pnpm-workspace.yaml | .nvmrc) return 0 ;;
     biome.json | html2md.py | conduitspec.html | conduitspec.md) return 0 ;;
-    INVARIANTS.md) return 0 ;;
+    INVARIANTS.md | .gitleaks.toml | tsconfig.base.json) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -35,6 +35,13 @@ load_allowlist() {
     ROUTING_ALLOWED="${ROUTING_ALLOWED}${entry}
 "
   done <.pushallowlist
+}
+
+# Prints every path touched by a commit range, one per line. --no-renames
+# reports a rename as a deletion plus an addition, so a protected file
+# moved to an allowlisted name still shows its protected source path.
+changed_paths() {
+  git diff --name-only --no-renames "$1"
 }
 
 is_allowed() {

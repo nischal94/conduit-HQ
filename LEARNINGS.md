@@ -2950,3 +2950,61 @@ was classified out of threat model with a written reason and sent to
 the founder, not patched into a third fold. **Lesson: "ready to merge"
 from one reviewer is an input, not a verdict. Re-review every fold, and
 end the loop with a written classification, not another fix.**
+
+## 2026-09-30 — PR B built and opened (#68); #66 and #67 merged
+
+### 47. Three plan decisions failed on the first real artifact run
+
+The R3a plan had passed two plan reviews and five codex passes. Its
+packaging still rested on three npm behaviors nobody had run: that
+`--before` selects pnpm's versions, that `npm pack` ships
+`npm-shrinkwrap.json`, and that `npm install -g` honors it. The first
+three CI runs disproved each one. Every time a gate written for exactly
+that failure went red: the version-set guard, the tarball allowlist, the
+installed-tree check. No run produced a false green, and no untested tree
+could have shipped. **Lesson: a plan's claims about a tool's behavior are
+hypotheses until the real artifact runs. Write the gate that would catch
+each claim being false, and schedule the first real run early.**
+
+### 48. A supply-chain answer from documentation went through Context7, not memory
+
+When `npm install -g` ignored the shipped shrinkwrap, the agent queried
+npm's own docs and arborist tests before proposing a fix. They state
+that npm 12 reads no `npm-shrinkwrap.json` and that a dependency's
+bundled shrinkwrap is ignored. That changed the decision from "make the
+shrinkwrap work" to "use `npm ci` on a lockfile", which the founder chose
+(D-R7/D-R8 revised). The docs answer was summary-grade; CI run
+36695420072 then proved the new install on all four legs. **Lesson: when
+a tool contradicts the plan, read its docs before patching around it, and
+let the artifact run confirm the docs.**
+
+### 49. A sandboxed branch switch left the lockfile behind
+
+`git switch` between two branches whose `pnpm-lock.yaml` differed ran
+inside the sandbox, which denies writes to the lockfile. Git switched
+every other file and kept the old lockfile, leaving a mixed tree without
+an error that stopped the work. The agent proved the stray bytes equalled
+a pushed commit before asking the founder to restore the file. **Lesson:
+run branch switches outside the sandbox when protected files differ
+between the branches, and check `git status` right after.**
+
+### 50. A permission denial is a boundary, even when the human said yes
+
+Three agent actions were denied by permission rules during the session:
+writes under `.github/workflows/`, `git revert`, and installs. Each time
+the agent stopped, prepared the exact patch or command, and the founder
+ran it in their own terminal. A chat "yes" did not lift the `git revert`
+deny, and the agent did not split or rewrite the command to slip past it.
+**Lesson: when a rule denies an action, hand the human the command; never
+reach the same effect another way.**
+
+### 51. A wait loop that cannot see the process reports "done" early
+
+The first codex review was waited on with `pgrep`, which cannot list
+processes inside the sandbox. The loop exited early, and the run itself
+was later killed by its 1400 s timeout with no output. The re-run split
+the review into two passes pinned to one commit and checked liveness
+with `ps` outside the sandbox; both finished in about 11 minutes. The
+global codex rule now requires PID-based liveness checks. **Lesson: before
+trusting a wait loop, prove it can see the thing it waits for; and give a
+long review a fixed commit and a narrow scope.**

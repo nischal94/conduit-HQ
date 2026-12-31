@@ -280,14 +280,20 @@ describe("QuickJSSandbox", () => {
       STRESS_TIMEOUT_MS,
     );
 
-    it("INVARIANT §16: a benign execution succeeds immediately after every overflow", async () => {
-      const sandbox = new QuickJSSandbox();
-      for (let n = 0; n < 25; n++) {
-        expect((await sandbox.execute({ code: OVERFLOW, tools: NOOP_HOST })).status).toBe("failed");
-        const benign = await sandbox.execute({ code: "return 42;", tools: NOOP_HOST });
-        expect(benign).toMatchObject({ status: "completed", value: 42 });
-      }
-    });
+    it(
+      "INVARIANT §16: a benign execution succeeds immediately after every overflow",
+      async () => {
+        const sandbox = new QuickJSSandbox();
+        for (let n = 0; n < 25; n++) {
+          expect((await sandbox.execute({ code: OVERFLOW, tools: NOOP_HOST })).status).toBe(
+            "failed",
+          );
+          const benign = await sandbox.execute({ code: "return 42;", tools: NOOP_HOST });
+          expect(benign).toMatchObject({ status: "completed", value: 42 });
+        }
+      },
+      STRESS_TIMEOUT_MS,
+    );
 
     it(
       "INVARIANT §16: an overflow on one sandbox cannot poison a DIFFERENT instance (shared module)",

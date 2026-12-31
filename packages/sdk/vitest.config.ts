@@ -14,21 +14,20 @@ import { defineConfig } from "vitest/config";
 // The fix is structural, not a blanket retry (a retry could mask a real
 // assertion failure — a §16 boundary break must always be loud). We cap
 // the fork pool so the memory-heavy WASM files cannot all pile onto one
-// worker at once, giving the constrained CI runner headroom. `singleFork`
-// is deliberately NOT used — that would serialize the whole ~50s suite;
-// bounding maxForks keeps parallelism while removing the pile-up.
+// worker at once, giving the constrained CI runner headroom. A single
+// worker is deliberately NOT used — that would serialize the whole ~50s
+// suite; bounding the worker count keeps parallelism while removing the
+// pile-up. Vitest 4 removed `poolOptions.forks.maxForks`; `maxWorkers` is
+// its replacement, and an unknown option would be ignored silently.
 export default defineConfig({
   test: {
+    // Only source tests: dist/ holds compiled copies that must not run.
+    include: ["src/**/*.test.ts"],
     pool: "forks",
-    poolOptions: {
-      forks: {
-        // Bounded so WASM-heavy sandbox files spread across workers rather
-        // than contending for one worker's heap. 2 keeps the suite parallel
-        // (local wall-clock unchanged) while capping peak concurrent WASM
-        // module instances on a constrained runner.
-        maxForks: 2,
-        minForks: 1,
-      },
-    },
+    // Bounded so WASM-heavy sandbox files spread across workers rather
+    // than contending for one worker's heap. 2 keeps the suite parallel
+    // (local wall-clock unchanged) while capping peak concurrent WASM
+    // module instances on a constrained runner.
+    maxWorkers: 2,
   },
 });

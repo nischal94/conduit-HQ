@@ -27,12 +27,12 @@
   "dependencies": {
     "@conduithq/sdk": "workspace:*",
     "@libsql/client": "^0.14.0",
-    "@modelcontextprotocol/sdk": "1.29.0"
+    "@modelcontextprotocol/sdk": "1.32.2"
   },
   "devDependencies": {
     "@types/node": "26.0.1",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.12"
   }
 }

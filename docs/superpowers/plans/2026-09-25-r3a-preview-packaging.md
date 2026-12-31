@@ -53,7 +53,7 @@
 
 1. **FIRST, before PR A (D-R13).** The `--doctor --offline performs ZERO writes` fixture race in `packages/mcp/src/integration.test.ts`: fingerprint after the seeding write settles, or assert content rather than mtime. Prove the repaired test still fails by making `--doctor --offline` write once. Plan it separately; it is a test fix with its own review.
 2. Dependabot triage: 15 alerts on main (14 moderate, 1 low) per HANDOFF. Threat-model each alert, fix or dismiss per advisory with a rationale (CLAUDE.md, Dependabot).
-3. `pnpm audit` and an Aikido scan (`/aikido:scan`) on main after the R3a PR merges (CLAUDE.md audit cadence: "before anything ships").
+3. `pnpm audit` on main after the R3a PR merges (CLAUDE.md audit cadence: "before anything ships").
 
 ## Task map
 

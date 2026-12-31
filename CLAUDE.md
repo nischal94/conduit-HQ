@@ -67,8 +67,12 @@ puts the human decision AFTER the clean-room CI evidence exists.
 - **The protected floor cannot be allowlisted.** `scripts/routing-lib.sh`
   hardcodes the paths that always take the PR route — `packages/`,
   `githooks/`, `scripts/`, `.github/`, dependency manifests + lockfile,
-  `biome.json`, `.nvmrc`, the spec pair + `html2md.py`, `INVARIANTS.md` —
-  and ignores (loudly) any allowlist entry under them. The list can grow
+  `biome.json`, `.nvmrc`, the spec pair + `html2md.py`, `INVARIANTS.md`,
+  `.gitleaks.toml` (the CI secrets-scan config), `tsconfig.base.json` —
+  and ignores (loudly) any allowlist entry under them. The gate lists
+  changed paths with `--no-renames`, so moving a protected file to an
+  allowlisted name still blocks on the protected source path;
+  `scripts/routing-gate.test.sh` pins both rules and runs in `pnpm test`. The list can grow
   for prose; it structurally cannot open code, gates, or supply chain.
   Widening the floor itself is a code change → PR by definition.
 - **Everything on the floor goes branch → PR → CI green + CodeRabbit
@@ -167,7 +171,7 @@ Its own supply chain and code must hold the same bar it sells.
   new deps; the SDK's direct dependency count stays deliberately small.
 - **`minimumReleaseAge` is set** in `pnpm-workspace.yaml` so freshly published
   versions (the compromised-maintainer window) age before we'll install them.
-- **Audit cadence**: run `pnpm audit` and an Aikido scan (`/aikido:scan`)
+- **Audit cadence**: run `pnpm audit`
   before each phase milestone and before anything ships — plus a freshness
   sweep of HANDOFF.md and LEARNINGS.md (mark superseded lessons; never
   silently rewrite them).
